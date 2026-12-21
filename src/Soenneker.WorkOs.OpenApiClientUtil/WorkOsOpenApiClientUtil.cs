@@ -14,6 +14,7 @@ namespace Soenneker.WorkOs.OpenApiClientUtil;
 /// <inheritdoc cref="IWorkOsOpenApiClientUtil" />
 public sealed class WorkOsOpenApiClientUtil : IWorkOsOpenApiClientUtil
 {
+    private static readonly AnonymousAuthenticationProvider _authenticationProvider = new();
     private readonly AsyncSingleton<WorkOsOpenApiClient> _client;
 
     public WorkOsOpenApiClientUtil(IWorkOsOpenApiHttpClient httpClientProvider)
@@ -23,7 +24,7 @@ public sealed class WorkOsOpenApiClientUtil : IWorkOsOpenApiClientUtil
             var clientProvider = (IWorkOsOpenApiHttpClient)state;
             HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
-            var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient);
+            var requestAdapter = new HttpClientRequestAdapter(_authenticationProvider, httpClient: httpClient);
 
             return new WorkOsOpenApiClient(requestAdapter);
         });
